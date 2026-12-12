@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>美食介紹｜灣宿指南 BayStay</title>
+  <meta name="description" content="灣宿指南美食介紹：整理站內大灣區與亞洲住宿條目的附近推薦美食，搭配澳門散步與餐桌編輯專題，連回相關酒店與度假村。" />
+  <link rel="canonical" href="https://elvisvans.github.io/baystay/food.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="灣宿指南 BayStay" />
+  <meta property="og:title" content="美食介紹｜灣宿指南 BayStay" />
+  <meta property="og:description" content="彙整灣宿指南各住宿條目的附近推薦美食與既有餐桌散步專題，依城市快速瀏覽並連回站內住宿。" />
+  <meta property="og:image" content="https://elvisvans.github.io/baystay/assets/features/cotai-strip-16x9.jpg" />
+  <meta property="og:url" content="https://elvisvans.github.io/baystay/food.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="assets/style.css?v=20261212food" />
+</head>
+<body class="food-page">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="site-header">
+    <div class="wrap inner">
+      <a class="logo" href="index.html">灣宿指南 <span>BayStay</span></a>
+      <nav class="nav" aria-label="主導航">
+        <a href="index.html">首頁</a>
+        <a href="listings.html">全部住宿</a>
+        <a class="active" aria-current="page" href="food.html">美食介紹</a>
+        <a href="features.html">編輯專題</a>
+        <a href="partner.html">合作贊助</a>
+        <a href="about.html">關於</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="listings-hero motion-reveal" aria-label="美食介紹導覽">
+    <div class="wrap-ln">
+      <p class="chapter-kicker">FOOD GUIDE</p>
+      <h1>美食介紹</h1>
+      <p class="lead">先住下來，再照著附近餐桌慢慢吃。本頁彙整站內各住宿條目的「附近推薦美食」與既有散步專題，依城市整理並直連相關住宿。</p>
+      <div class="food-note" role="note">
+        <strong>資料說明：</strong>本頁僅整理並導覽站內已收錄住宿之「附近推薦美食」欄位與既有編輯專題內容，作為規劃行前動線的參考，不另行編撰餐廳評分、價目或未收錄之營業資訊。
+      </div>
+      <div class="food-hero-actions">
+        <a class="btn-primary" href="#nearby-food">依城市瀏覽附近美食</a>
+        <a class="btn-ghost" href="#food-features">閱讀美食與散步專題</a>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <section class="food-features-chapter motion-reveal" id="food-features" aria-label="美食與散步編輯專題">
+      <div class="wrap-ln">
+        <div class="section-head-row" style="margin-bottom:0.75rem">
+          <div>
+            <p class="chapter-kicker">EDITORIAL PICKS</p>
+            <h2 class="chapter-title chapter-title--sm" style="margin-bottom:0">美食與散步專題</h2>
+          </div>
+          <a href="features.html">查看全部專題 →</a>
+        </div>
+        <p class="chapter-lead">從路氹泳池到餐桌、氹仔官也街、路環蛋撻與半島老城小吃，把「住」與「吃」排在同一段半日節奏裡。</p>
+        <div id="food-features-grid" class="features-grid features-grid--2" aria-label="美食相關編輯專題列表"></div>
+      </div>
+    </section>
+
+    <section id="nearby-food" aria-label="各城市住宿附近推薦美食">
+      <div class="food-directory-head">
+        <div class="wrap-ln">
+          <p class="chapter-kicker">BY CITY</p>
+          <h2>各城市附近推薦美食</h2>
+          <p>即時彙整自站內住宿目錄的「附近推薦美食」資料，點選城市標籤或搜尋關鍵字，即可查看備註並連回對應住宿頁面。</p>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="search" aria-label="篩選城市與美食">
+        <div class="wrap-ln filter-stack">
+          <div id="city-chips" class="chips" aria-label="城市篩選"></div>
+          <div class="filter-controls">
+            <input type="search" id="f-food-q" class="filter-search" placeholder="搜尋美食名稱、備註或住宿名稱…" aria-label="搜尋美食關鍵字" />
+            <button type="button" id="f-food-reset" class="filter-reset" hidden>重設篩選</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap-ln">
+        <div class="results-meta">
+          <span id="food-count">載入中…</span>
+        </div>
+        <div id="food-groups" class="food-groups" aria-label="依城市分組之附近推薦美食">
+          <p class="empty">載入中…</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap inner">
+      <span>© BayStay 灣宿指南</span>
+      <span class="credit">圖片：Wikimedia Commons／各物業 · <a href="listings.html">全部住宿</a> · <a href="features.html">編輯專題</a> · <a href="about.html">關於</a> · <a href="partner.html">合作</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/common.js?v=20261212food"></script>
+  <script>
+    initMotionReveal();
+
+    // Render existing food & walk editorial features, highlighting cotai-food-walk first
+    renderFeatureCards(document.getElementById("food-features-grid"), {
+      prefix: "",
+      slugs: [
+        "2026-10-19-cotai-food-walk.html",
+        "2026-10-21-taipa-village-halfday.html",
+        "2026-10-20-coloane-slow-halfday.html",
+        "2026-10-19-peninsula-slow-morning.html",
+      ],
+    });
+
+    const PREVIEW_PER_CITY = 9;
+    const STAYS_PREVIEW = 4;
+
+    let allGroups = [];
+    let foodCountsByCity = {};
+    let cityKey = "";
+    const expandedCities = {};
+
+    const qInput = document.getElementById("f-food-q");
+    const resetBtn = document.getElementById("f-food-reset");
+    const countEl = document.getElementById("food-count");
+    const groupsEl = document.getElementById("food-groups");
+
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (cityKey) p.set("city", cityKey);
+      if (qInput.value.trim()) p.set("q", qInput.value.trim());
+      const next = p.toString() ? "?" + p.toString() : location.pathname;
+      try {
+        history.replaceState(null, "", next);
+      } catch (e) {}
+    }
+
+    function stayPillHTML(stay) {
+      return `<a class="food-stay-link" href="listing.html?id=${encodeURIComponent(stay.id)}">${escapeHtml(stay.name_zh)}</a>`;
+    }
+
+    function foodCardHTML(item, cardIdx) {
+      const shownStays = item.stays.slice(0, STAYS_PREVIEW);
+      const hiddenStays = item.stays.slice(STAYS_PREVIEW);
+      const moreBtn = hiddenStays.length
+        ? `<button type="button" class="food-stays-more" data-expand-stays="${cardIdx}" aria-expanded="false">+ 其餘 ${hiddenStays.length} 間</button>`
+        : "";
+      const hiddenHtml = hiddenStays.length
+        ? `<span class="food-stays-extra" data-extra-stays="${cardIdx}" hidden>${hiddenStays.map(stayPillHTML).join("")}</span>`
+        : "";
+
+      return `
+        <article class="food-card">
+          <h4>${escapeHtml(item.name)}</h4>
+          ${item.note ? `<p class="food-card-note">${escapeHtml(item.note)}</p>` : ""}
+          <div class="food-stays">
+            <span class="food-stays-label">相關住宿</span>
+            ${shownStays.map(stayPillHTML).join("")}
+            ${hiddenHtml}
+            ${moreBtn}
+          </div>
+        </article>`;
+    }
+
+    function renderFoodGroups() {
+      const q = qInput.value.trim().toLowerCase();
+      resetBtn.hidden = !(cityKey || q);
+      syncUrl();
+
+      const filteredGroups = [];
+      let totalItems = 0;
+
+      allGroups.forEach((g) => {
+        if (cityKey && g.city_key !== cityKey) return;
+        const items = q
+          ? g.items.filter((it) => {
+              const hay = [
+                g.label,
+                it.name,
+                it.note,
+                it.stays.map((s) => s.name_zh + " " + s.city).join(" "),
+              ]
+                .join(" ")
+                .toLowerCase();
+              return hay.includes(q);
+            })
+          : g.items;
+        if (items.length) {
+          filteredGroups.push({
+            city_key: g.city_key,
+            label: g.label,
+            stayCount: g.stayCount,
+            items,
+          });
+          totalItems += items.length;
+        }
+      });
+
+      if (!filteredGroups.length) {
+        countEl.innerHTML = "顯示 <strong>0</strong> 項附近推薦美食";
+        groupsEl.innerHTML = '<p class="empty">找不到符合條件的美食資料，請調整或重設篩選條件。</p>';
+        return;
+      }
+
+      countEl.innerHTML =
+        "共 <strong>" +
+        totalItems +
+        "</strong> 項附近推薦美食，涵蓋 <strong>" +
+        filteredGroups.length +
+        "</strong> 個城市／地區";
+
+      let cardCounter = 0;
+      const showAllInGroup = Boolean(cityKey || q);
+
+      groupsEl.innerHTML = filteredGroups
+        .map((g) => {
+          const isExpanded = showAllInGroup || !!expandedCities[g.city_key];
+          const visibleItems = isExpanded ? g.items : g.items.slice(0, PREVIEW_PER_CITY);
+          const remaining = g.items.length - visibleItems.length;
+          const cardsHtml = visibleItems
+            .map((it) => foodCardHTML(it, ++cardCounter))
+            .join("");
+          const expandCityHtml =
+            remaining > 0
+              ? `<div class="food-city-more-wrap">
+                  <button type="button" class="btn-ghost" data-expand-city="${escapeHtml(g.city_key)}">展開${escapeHtml(g.label)}其餘 ${remaining} 項美食</button>
+                </div>`
+              : "";
+
+          return `
+            <section class="food-city-group" id="city-${escapeHtml(g.city_key)}" aria-label="${escapeHtml(g.label)}附近推薦美食">
+              <div class="food-city-head">
+                <div class="food-city-title">
+                  <h3>${escapeHtml(g.label)}</h3>
+                  <span class="food-city-meta">${g.items.length} 項美食線索 · 來自 ${g.stayCount} 間住宿</span>
+                </div>
+                <a href="listings.html?city=${encodeURIComponent(g.city_key)}">查看${escapeHtml(g.label)}全部住宿 →</a>
+              </div>
+              <div class="food-grid">${cardsHtml}</div>
+              ${expandCityHtml}
+            </section>`;
+        })
+        .join("");
+
+      groupsEl.querySelectorAll("[data-expand-city]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ck = btn.getAttribute("data-expand-city");
+          if (ck) {
+            expandedCities[ck] = true;
+            renderFoodGroups();
+          }
+        });
+      });
+
+      groupsEl.querySelectorAll("[data-expand-stays]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = btn.getAttribute("data-expand-stays");
+          const extra = groupsEl.querySelector('[data-extra-stays="' + idx + '"]');
+          if (extra) {
+            extra.hidden = false;
+            // Unwrap spans so pills align smoothly inside flex container
+            while (extra.firstChild) {
+              btn.parentNode.insertBefore(extra.firstChild, extra);
+            }
+            extra.remove();
+          }
+          btn.remove();
+        });
+      });
+    }
+
+    function paintChips() {
+      renderCityChips(document.getElementById("city-chips"), {
+        active: cityKey,
+        counts: foodCountsByCity,
+        showCounts: true,
+        onSelect: function (k) {
+          cityKey = k;
+          paintChips();
+          renderFoodGroups();
+        },
+      });
+    }
+
+    let searchTimer = null;
+    qInput.addEventListener("input", function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderFoodGroups, 160);
+    });
+    resetBtn.addEventListener("click", function () {
+      cityKey = "";
+      qInput.value = "";
+      paintChips();
+      renderFoodGroups();
+    });
+
+    cityKey = qs("city") || "";
+    qInput.value = qs("q") || "";
+
+    loadListings()
+      .then(function (data) {
+        allGroups = collectFoodByCity(data.listings);
+        foodCountsByCity = {};
+        allGroups.forEach((g) => {
+          foodCountsByCity[g.city_key] = g.items.length;
+        });
+        paintChips();
+        renderFoodGroups();
+      })
+      .catch(function (e) {
+        countEl.textContent = "載入失敗";
+        groupsEl.innerHTML = '<p class="error">' + escapeHtml(e.message) + "</p>";
+      });
+  </script>
+</body>
+</html>

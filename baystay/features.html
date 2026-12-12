@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>編輯專題｜灣宿指南 BayStay</title>
+  <meta name="description" content="灣宿指南編輯專題：澳門路氹、半島、路環與氹仔舊城半日散步節奏，精選路線直連站內住宿。" />
+  <link rel="canonical" href="https://elvisvans.github.io/baystay/features.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="灣宿指南 BayStay" />
+  <meta property="og:title" content="編輯專題｜灣宿指南 BayStay" />
+  <meta property="og:description" content="澳門與大灣區短途半日節奏，把住宿當成旅程主軸。" />
+  <meta property="og:image" content="https://elvisvans.github.io/baystay/assets/features/taipa-village-16x9.jpg" />
+  <meta property="og:url" content="https://elvisvans.github.io/baystay/features.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="assets/style.css?v=20261212food" />
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="site-header">
+    <div class="wrap inner">
+      <a class="logo" href="index.html">灣宿指南 <span>BayStay</span></a>
+      <nav class="nav" aria-label="主導航">
+        <a href="index.html">首頁</a>
+        <a href="listings.html">全部住宿</a>
+        <a href="food.html">美食介紹</a>
+        <a class="active" aria-current="page" href="features.html">編輯專題</a>
+        <a href="partner.html">合作贊助</a>
+        <a href="about.html">關於</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="listings-hero motion-reveal" aria-label="編輯專題介紹">
+    <div class="wrap-ln">
+      <p class="chapter-kicker">EDITORIAL</p>
+      <h1>編輯專題</h1>
+      <p class="lead">先住下來，再慢慢走。每一篇專題都以半日散步與餐桌節奏出發，連回站內可訂住宿。</p>
+    </div>
+  </section>
+
+  <main id="main" class="section wrap-ln">
+    <div id="features-grid" class="features-grid" aria-label="專題文章列表"></div>
+    <aside class="editorial-callout motion-reveal" aria-label="美食介紹入口">
+      <div>
+        <h2>依城市查找住宿附近推薦美食</h2>
+        <p>想對照站內各住宿條目的「附近推薦美食」與餐桌散步專題，可前往美食介紹頁瀏覽。</p>
+      </div>
+      <a class="btn-primary" href="food.html">前往美食介紹 →</a>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap inner">
+      <span>© BayStay 灣宿指南</span>
+      <span class="credit">圖片：Wikimedia Commons／各物業 · <a href="listings.html">全部住宿</a> · <a href="food.html">美食介紹</a> · <a href="about.html">關於</a> · <a href="partner.html">合作</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/common.js?v=20261212food"></script>
+  <script>
+    initMotionReveal();
+    renderFeatureCards(document.getElementById("features-grid"), { prefix: "" });
+  </script>
+</body>
+</html>

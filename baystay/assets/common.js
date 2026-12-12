@@ -389,3 +389,156 @@ window.qs = qs;
 window.PRICE_LABELS = PRICE_LABELS;
 window.REGION_LABELS = REGION_LABELS;
 window.COUNTRY_LABELS = COUNTRY_LABELS;
+
+
+/* ---- Food guide additions (2026-12-12): used by food.html ---- */
+const FEATURES_LIST = [
+  {
+    slug: "2026-10-21-taipa-village-halfday.html",
+    date: "2026-10-21",
+    location: "澳門氹仔",
+    title: "氹仔舊城半日：官也街、小吃與一晚歇腳",
+    lead: "先在官也街慢慢吃、慢慢買，再走到龍環葡韻歇腳拍照。半日節奏，連回站內酒店。",
+    image: "assets/features/taipa-village-16x9.jpg",
+    webp: "assets/features/taipa-village-16x9.webp",
+  },
+  {
+    slug: "2026-10-20-coloane-slow-halfday.html",
+    date: "2026-10-20",
+    location: "澳門路環",
+    title: "路環半日慢步：碼頭、蛋撻與一晚海邊歇腳",
+    lead: "從恩尼斯前地買蛋撻，沿十月初五馬路走到碼頭與譚公廟，再把晚上留給海邊泳池。",
+    image: "assets/features/coloane-village-16x9.jpg",
+    webp: "assets/features/coloane-village-16x9.webp",
+  },
+  {
+    slug: "2026-10-19-peninsula-slow-morning.html",
+    date: "2026-10-19",
+    location: "澳門半島",
+    title: "澳門半島慢晨：古堡海景與老城小吃",
+    lead: "先在古堡與河畔住下來，再沿半島老城慢慢走、慢慢吃。三站節奏，連回站內住宿。",
+    image: "assets/features/peninsula-fort-16x9.jpg",
+    webp: "assets/features/peninsula-fort-16x9.webp",
+  },
+  {
+    slug: "2026-10-19-cotai-food-walk.html",
+    date: "2026-10-19",
+    location: "澳門路氹",
+    title: "路氹午後散步：從泳池走到餐桌",
+    lead: "先在酒店泳池放鬆，再沿威尼斯人、倫敦人與銀河一帶慢慢用餐。三站節奏，連回站內住宿。",
+    image: "assets/features/cotai-strip-16x9.jpg",
+    webp: "assets/features/cotai-strip-16x9.webp",
+  },
+];
+
+function cityLabelByKey(key) {
+  const item = CITY_CHIPS.find((c) => c.key === key);
+  return item ? item.label : key || "其他";
+}
+
+/** Aggregate nearby_food entries from listings grouped by city_key in CITY_CHIPS order. */
+function collectFoodByCity(listings) {
+  const cityOrder = CITY_CHIPS.filter((c) => !c.sep && c.key).map((c) => c.key);
+  const groupMap = {};
+
+  (listings || []).forEach((l) => {
+    const raw = l.nearby_food || l.nearby_foods || [];
+    const arr = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    if (!arr.length) return;
+    const ck = l.city_key || "other";
+    if (!groupMap[ck]) {
+      groupMap[ck] = {
+        city_key: ck,
+        label: cityLabelByKey(ck),
+        stayIds: {},
+        itemMap: {},
+        items: [],
+      };
+    }
+    const g = groupMap[ck];
+    g.stayIds[l.id] = true;
+
+    arr.forEach((entry) => {
+      if (!entry) return;
+      const name = (typeof entry === "string" ? entry : entry.name_zh || entry.name || entry.title || "").trim();
+      const note = (typeof entry === "string" ? "" : entry.note || "").trim();
+      if (!name) return;
+      const key = name + "\u0000" + note;
+      if (!g.itemMap[key]) {
+        const rec = { name, note, stays: [], _staySeen: {} };
+        g.itemMap[key] = rec;
+        g.items.push(rec);
+      }
+      const rec = g.itemMap[key];
+      if (!rec._staySeen[l.id]) {
+        rec._staySeen[l.id] = true;
+        rec.stays.push({
+          id: l.id,
+          name_zh: l.name_zh,
+          city: l.city || "",
+          featured: !!l.featured,
+          editor_score: Number(l.editor_score) || 0,
+        });
+      }
+    });
+  });
+
+  const keys = Object.keys(groupMap).sort((a, b) => {
+    const ia = cityOrder.indexOf(a);
+    const ib = cityOrder.indexOf(b);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
+
+  return keys.map((ck) => {
+    const g = groupMap[ck];
+    g.items.forEach((it) => {
+      it.stays.sort(
+        (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.editor_score - a.editor_score
+      );
+      delete it._staySeen;
+    });
+    g.items.sort((a, b) => b.stays.length - a.stays.length);
+    return {
+      city_key: g.city_key,
+      label: g.label,
+      stayCount: Object.keys(g.stayIds).length,
+      items: g.items,
+    };
+  });
+}
+
+/** Render editorial feature cards (used on features.html, food.html, and article cross-links). */
+function renderFeatureCards(container, opts = {}) {
+  if (!container) return;
+  const exclude = opts.excludeSlug || "";
+  const prefix = opts.prefix || "";
+  const slugs = Array.isArray(opts.slugs) ? opts.slugs : null;
+  let items = FEATURES_LIST.filter((f) => f.slug !== exclude);
+  if (slugs && slugs.length) {
+    const bySlug = {};
+    items.forEach((f) => {
+      bySlug[f.slug] = f;
+    });
+    items = slugs.map((s) => bySlug[s]).filter(Boolean);
+  }
+  container.innerHTML = items
+    .map(
+      (f) => `
+      <a class="feature-card" href="${escapeHtml(prefix + "features/" + f.slug)}">
+        <div class="card-media">
+          <img src="${escapeHtml(prefix + f.image)}" alt="${escapeHtml(f.title)}" loading="lazy" decoding="async" />
+        </div>
+        <div class="body">
+          <p class="meta">${escapeHtml(f.date)} · ${escapeHtml(f.location)}</p>
+          <h3>${escapeHtml(f.title)}</h3>
+          <p class="lead">${escapeHtml(f.lead)}</p>
+        </div>
+      </a>`
+    )
+    .join("");
+}
+
+window.FEATURES_LIST = FEATURES_LIST;
+window.cityLabelByKey = cityLabelByKey;
+window.collectFoodByCity = collectFoodByCity;
+window.renderFeatureCards = renderFeatureCards;
