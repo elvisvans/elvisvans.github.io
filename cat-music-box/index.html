@@ -150,6 +150,79 @@
     }
     .hint-pill.hidden { opacity: 0; }
 
+    /* Cat interaction toast */
+    .cat-toast {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%) translateY(-8px);
+      z-index: 30;
+      padding: 7px 15px; border-radius: 999px;
+      background: rgba(255, 250, 242, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(110, 78, 52, 0.22);
+      color: #4a301e;
+      font-size: 12px; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(60, 38, 20, 0.16);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 28px);
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .cat-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    body.night .cat-toast {
+      background: rgba(26, 32, 48, 0.88);
+      border-color: rgba(235, 206, 158, 0.28);
+      color: #f6ebd9;
+    }
+
+    /* Collapsible popover panel above bottom dock */
+    .dock-popover {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%) translateY(8px);
+      z-index: 28;
+      min-width: 260px; max-width: calc(100vw - 24px);
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 250, 242, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(110, 78, 52, 0.20);
+      box-shadow: 0 10px 32px rgba(60, 38, 20, 0.18);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .dock-popover.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .popover-row { margin-bottom: 10px; }
+    .popover-row:last-child { margin-bottom: 0; }
+    .popover-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+      opacity: 0.72; margin-bottom: 6px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      padding: 5px 10px; border-radius: 999px;
+      border: 1px solid rgba(110, 78, 52, 0.22);
+      background: rgba(255, 255, 255, 0.65);
+      color: #4f3827; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .chip-btn:hover { background: rgba(140, 82, 48, 0.12); }
+    .chip-btn.active {
+      background: #8c5230; color: #fff8ee; border-color: #744022;
+    }
+    body.night .dock-popover {
+      background: rgba(24, 30, 46, 0.92);
+      border-color: rgba(235, 206, 158, 0.24);
+      color: #f4eadb;
+    }
+    body.night .chip-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(235, 206, 158, 0.24);
+      color: #e8dcc8;
+    }
+    body.night .chip-btn.active {
+      background: #c8914c; color: #1a1f2e; border-color: #d9a767;
+    }
+
     /* Loading overlay */
     #loading {
       position: fixed; inset: 0; z-index: 50;
@@ -173,7 +246,7 @@
       .title-badge p { display: none; }
       .icon-btn { height: 34px; padding: 0 10px; font-size: 11.5px; }
 
-      /* Fit the full control row on iPhone-width screens. */
+      /* Keep every dock control, including 曲目 and 氣氛, fully visible on iPhone-width screens. */
       .control-dock {
         left: 8px;
         right: 8px;
@@ -182,8 +255,10 @@
         width: auto;
         max-width: none;
         justify-content: center;
-        gap: 3px;
+        flex-wrap: wrap;
+        gap: 4px 3px;
         padding: 5px;
+        overflow: visible;
       }
       .dock-group { gap: 1px; }
       .dock-divider { margin: 0 1px; height: 18px; }
@@ -193,7 +268,7 @@
         min-height: 32px;
       }
       .hint-pill {
-        bottom: calc(max(10px, env(safe-area-inset-bottom, 10px)) + 54px);
+        bottom: calc(max(10px, env(safe-area-inset-bottom, 10px)) + 86px);
         max-width: calc(100vw - 20px);
         white-space: normal;
         text-align: center;
@@ -204,6 +279,10 @@
         background: rgba(48, 32, 22, 0.84);
         color: #fffaf3;
         box-shadow: 0 4px 14px rgba(40, 24, 12, 0.22);
+      }
+      .dock-popover {
+        bottom: calc(max(10px, env(safe-area-inset-bottom, 10px)) + 86px);
+        max-width: calc(100vw - 20px);
       }
     }
   </style>
@@ -232,7 +311,40 @@
     </button>
   </div>
 
-  <div id="hint" class="hint-pill">拖曳旋轉視角 · 雙擊重設 · 點擊「開啟音樂」聽八音盒</div>
+  <div id="cat-toast" class="cat-toast"></div>
+
+  <div id="popover-music" class="dock-popover" role="dialog" aria-label="音樂與樂器設定">
+    <div class="popover-row">
+      <div class="popover-label">曲目選擇</div>
+      <div class="chip-row" id="song-group">
+        <button class="chip-btn active" data-song="waltz">圓舞曲</button>
+        <button class="chip-btn" data-song="canon">卡農</button>
+        <button class="chip-btn" data-song="lullaby">搖籃曲</button>
+      </div>
+    </div>
+    <div class="popover-row">
+      <div class="popover-label">樂器合奏（可多選）</div>
+      <div class="chip-row" id="inst-group">
+        <button class="chip-btn active" data-inst="chime">八音盒</button>
+        <button class="chip-btn" data-inst="organ">管風琴</button>
+        <button class="chip-btn" data-inst="violin">小提琴</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="popover-fx" class="dock-popover" role="dialog" aria-label="窗外氣氛與粒子">
+    <div class="popover-row">
+      <div class="popover-label">窗外季節與氣氛</div>
+      <div class="chip-row" id="fx-group">
+        <button class="chip-btn" data-fx="none">無</button>
+        <button class="chip-btn active" data-fx="snow">飄雪</button>
+        <button class="chip-btn" data-fx="sakura">落櫻</button>
+        <button class="chip-btn" data-fx="firefly">螢火蟲</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint" class="hint-pill">拖曳旋轉 · 點擊五隻貓咪觸發彩蛋 · 開啟音樂聽合奏</div>
 
   <div class="control-dock">
     <div class="dock-group" id="view-group">
@@ -247,6 +359,11 @@
       <button class="dock-btn active" data-mood="day">暖晝</button>
       <button class="dock-btn" data-mood="sunset">黃昏</button>
       <button class="dock-btn" data-mood="night">夜晚</button>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <button class="dock-btn" id="btn-music-menu" title="切換曲目與樂器合奏">♪ 曲目</button>
+      <button class="dock-btn" id="btn-fx-menu" title="切換窗外季節與氣氛">❄ 氣氛</button>
     </div>
   </div>
 
@@ -1621,6 +1738,7 @@
       }
 
       // Stepped metallic organ pipes at the top!
+      const organPipes = [];
       const pipeCount = 9;
       for (let i = 0; i < pipeCount; i++) {
         const t = i - (pipeCount - 1) / 2;
@@ -1629,6 +1747,8 @@
         const pipe = new THREE.Mesh(new THREE.CylinderGeometry(r, r, pipeH, 12), matSilverPipe);
         pipe.position.set(t * 0.155, 1.9 + pipeH * 0.5, -0.02);
         pipe.castShadow = true;
+        pipe.userData = { baseY: pipe.position.y, baseH: pipeH };
+        organPipes.push(pipe);
         organ.add(pipe);
       }
       // Crown wooden frame around pipes
@@ -1963,32 +2083,50 @@
       ledge.castShadow = true;
       easel.add(ledge);
 
-      // Canvas with painted jumping white cat!
+      // Canvas with painted jumping white cat! (cycles themes when clicking Painter Cat)
+      const easelThemes = [
+        { name: '暖棕雲朵', bg: '#e7dfd0', cloud: '#9f8b75', border: '#cbbba2' },
+        { name: '星空夜藍', bg: '#223152', cloud: '#496391', border: '#d8b774' },
+        { name: '櫻花粉彩', bg: '#f7e5ea', cloud: '#e3b2c0', border: '#cfa1ae' },
+        { name: '森綠晨光', bg: '#e3ece0', cloud: '#8ca684', border: '#b2c2a8' }
+      ];
+      let easelThemeIdx = 0;
+      const [easelCanvas, easelCtx] = makeCanvas(320, 320);
+      const easelTex = configureTex(easelCanvas);
+      const easelImg = new Image();
+      function renderEaselTheme(idx) {
+        const th = easelThemes[idx % easelThemes.length];
+        easelCtx.fillStyle = th.bg;
+        easelCtx.fillRect(0, 0, 320, 320);
+        easelCtx.fillStyle = th.cloud;
+        easelCtx.beginPath();
+        easelCtx.arc(154, 168, 102, 0, Math.PI * 2);
+        easelCtx.arc(212, 188, 66, 0, Math.PI * 2);
+        easelCtx.arc(102, 192, 60, 0, Math.PI * 2);
+        easelCtx.fill();
+        if (idx === 1) {
+          // Tiny golden stars for starry night canvas
+          easelCtx.fillStyle = '#f6dc93';
+          [[64,62],[252,58],[266,142],[56,220],[238,256],[120,46]].forEach(([sx,sy]) => {
+            easelCtx.beginPath(); easelCtx.arc(sx, sy, 4.5, 0, Math.PI*2); easelCtx.fill();
+          });
+        }
+        easelCtx.strokeStyle = th.border; easelCtx.lineWidth = 10; easelCtx.strokeRect(5, 5, 310, 310);
+        if (easelImg.complete && easelImg.naturalWidth > 0) {
+          const dh = 230;
+          const dw = dh * (easelImg.naturalWidth / easelImg.naturalHeight);
+          easelCtx.drawImage(easelImg, (320 - dw) / 2, (320 - dh) / 2 + 4, dw, dh);
+        }
+        easelTex.needsUpdate = true;
+      }
+      easelImg.onload = () => renderEaselTheme(easelThemeIdx);
+      easelImg.src = CAT_IMAGES.dancing;
+      renderEaselTheme(0);
+
       const canvasBoard = new THREE.Mesh(
         new THREE.BoxGeometry(1.24, 1.24, 0.09),
         [matEdgeBurnt, matEdgeBurnt, matEdgeBurnt, matEdgeBurnt,
-         (() => {
-          const [ec, ectx] = makeCanvas(320, 320);
-          ectx.fillStyle = '#e7dfd0';
-          ectx.fillRect(0, 0, 320, 320);
-          ectx.fillStyle = '#9f8b75';
-          ectx.beginPath();
-          ectx.arc(154, 168, 102, 0, Math.PI * 2);
-          ectx.arc(212, 188, 66, 0, Math.PI * 2);
-          ectx.arc(102, 192, 60, 0, Math.PI * 2);
-          ectx.fill();
-          ectx.strokeStyle = '#cbbba2'; ectx.lineWidth = 10; ectx.strokeRect(5, 5, 310, 310);
-          const etex = configureTex(ec);
-          const im = new Image();
-          im.onload = () => {
-            const dh = 230;
-            const dw = dh * (im.width / im.height);
-            ectx.drawImage(im, (320 - dw) / 2, (320 - dh) / 2 + 4, dw, dh);
-            etex.needsUpdate = true;
-          };
-          im.src = CAT_IMAGES.dancing;
-          return new THREE.MeshStandardMaterial({ map: etex, roughness: 0.74 });
-        })(),
+         new THREE.MeshStandardMaterial({ map: easelTex, roughness: 0.74 }),
          matLightWood]
       );
       canvasBoard.position.set(0, 1.32, 0.06);
@@ -2152,64 +2290,276 @@
       }
 
       // =========================================================================
-      // 18. Web Audio API Music-Box Melody Synthesizer
+      // 17b. Seasonal / Ambient Particles behind Gothic Window (Snow/Sakura/Firefly)
+      // =========================================================================
+      function createCircleTex(innerColor, outerColor) {
+        const [c, ctx] = makeCanvas(64, 64);
+        const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+        g.addColorStop(0, innerColor);
+        g.addColorStop(1, outerColor);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+        return configureTex(c);
+      }
+      function createPetalTex() {
+        const [c, ctx] = makeCanvas(64, 64);
+        ctx.translate(32, 32);
+        ctx.rotate(0.45);
+        ctx.fillStyle = '#f6b8cb';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 240, 245, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(-2, -6, 4, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        return configureTex(c);
+      }
+
+      const snowTex = createCircleTex('rgba(255,255,255,0.95)', 'rgba(235,245,255,0)');
+      const fireflyTex = createCircleTex('rgba(255,236,145,1)', 'rgba(255,190,65,0)');
+      const sakuraTex = createPetalTex();
+
+      const ambientFxGroup = new THREE.Group();
+      scene.add(ambientFxGroup);
+      const ambientParticles = [];
+      let currentFx = 'snow';
+
+      function initAmbientParticles(mode) {
+        while (ambientFxGroup.children.length > 0) {
+          const obj = ambientFxGroup.children.pop();
+          if (obj.material) obj.material.dispose();
+        }
+        ambientParticles.length = 0;
+        currentFx = mode;
+        if (mode === 'none') return;
+
+        const count = mode === 'firefly' ? 28 : 44;
+        const tex = mode === 'snow' ? snowTex : (mode === 'sakura' ? sakuraTex : fireflyTex);
+        for (let i = 0; i < count; i++) {
+          const mat = new THREE.SpriteMaterial({
+            map: tex,
+            transparent: true,
+            opacity: mode === 'firefly' ? 0.85 : 0.78,
+            depthWrite: false
+          });
+          const sp = new THREE.Sprite(mat);
+          const sz = mode === 'snow' ? (0.14 + Math.random() * 0.16)
+                   : mode === 'sakura' ? (0.20 + Math.random() * 0.16)
+                   : (0.22 + Math.random() * 0.22);
+          sp.scale.set(sz, sz, sz);
+          const x = (Math.random() - 0.5) * 14;
+          const y = 1.6 + Math.random() * 7.8;
+          const z = -4.2 + Math.random() * 5.6;
+          sp.position.set(x, y, z);
+          sp.userData = {
+            baseX: x, baseY: y, baseZ: z,
+            speed: mode === 'snow' ? (0.45 + Math.random() * 0.45)
+                 : mode === 'sakura' ? (0.55 + Math.random() * 0.55)
+                 : (0.4 + Math.random() * 0.5),
+            sway: 0.4 + Math.random() * 0.9,
+            phase: Math.random() * Math.PI * 2
+          };
+          ambientFxGroup.add(sp);
+          ambientParticles.push(sp);
+        }
+      }
+      initAmbientParticles('snow');
+
+      // =========================================================================
+      // 17c. Cat Easter-Egg Burst Particles (Hearts & Zzz)
+      // =========================================================================
+      function createGlyphSpriteTex(glyph, color) {
+        const [c, ctx] = makeCanvas(128, 128);
+        ctx.fillStyle = color;
+        ctx.font = 'bold 80px -apple-system, Georgia, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(glyph, 64, 66);
+        return configureTex(c);
+      }
+      const heartTex = createGlyphSpriteTex('♥', '#e66c7a');
+      const zzzTex = createGlyphSpriteTex('Z', '#6f82a8');
+      const starTex = createGlyphSpriteTex('✦', '#e6b24c');
+      const burstSprites = [];
+
+      function spawnBurst(pos, tex, count = 4, spread = 0.6) {
+        for (let i = 0; i < count; i++) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 1 }));
+          sp.scale.set(0.36, 0.36, 0.36);
+          sp.position.set(pos.x + (Math.random() - 0.5) * spread, pos.y + 0.5, pos.z + (Math.random() - 0.5) * spread);
+          sp.userData = {
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: 1.1 + Math.random() * 0.8,
+            vz: (Math.random() - 0.5) * 0.5,
+            life: 0, maxLife: 1.45 + Math.random() * 0.45
+          };
+          scene.add(sp);
+          burstSprites.push(sp);
+        }
+      }
+
+      // =========================================================================
+      // 18. Web Audio API Music-Box Melody Synthesizer (3 Songs + 3 Instruments)
       // =========================================================================
       let audioCtx = null;
       let musicTimer = null;
       let isPlaying = true;
       let isSoundOn = false;
       let noteIdx = 0;
+      let currentSong = 'waltz';
+      const activeInst = { chime: true, organ: false, violin: false };
 
-      // Charming music-box waltz (Hz, duration in beats) - gentle chime melody
-      const melody = [
-        [523.25, 0.5], [659.25, 0.5], [783.99, 0.5], [1046.50, 1.0], [987.77, 0.5],
-        [783.99, 0.5], [659.25, 0.5], [587.33, 0.5], [659.25, 1.0], [0, 0.5],
-        [587.33, 0.5], [698.46, 0.5], [880.00, 0.5], [1046.50, 1.0], [880.00, 0.5],
-        [783.99, 0.5], [659.25, 0.5], [523.25, 1.5],
-        [659.25, 0.5], [783.99, 0.5], [987.77, 0.5], [1174.66, 1.0], [1046.50, 0.5],
-        [987.77, 0.5], [880.00, 0.5], [783.99, 1.0], [0, 0.5],
-        [698.46, 0.5], [880.00, 0.5], [1046.50, 0.5], [987.77, 0.5], [783.99, 0.5],
-        [659.25, 0.5], [587.33, 0.5], [523.25, 1.5]
-      ];
+      const songs = {
+        waltz: {
+          tempo: 430,
+          notes: [
+            [523.25, 0.5], [659.25, 0.5], [783.99, 0.5], [1046.50, 1.0], [987.77, 0.5],
+            [783.99, 0.5], [659.25, 0.5], [587.33, 0.5], [659.25, 1.0], [0, 0.5],
+            [587.33, 0.5], [698.46, 0.5], [880.00, 0.5], [1046.50, 1.0], [880.00, 0.5],
+            [783.99, 0.5], [659.25, 0.5], [523.25, 1.5],
+            [659.25, 0.5], [783.99, 0.5], [987.77, 0.5], [1174.66, 1.0], [1046.50, 0.5],
+            [987.77, 0.5], [880.00, 0.5], [783.99, 1.0], [0, 0.5],
+            [698.46, 0.5], [880.00, 0.5], [1046.50, 0.5], [987.77, 0.5], [783.99, 0.5],
+            [659.25, 0.5], [587.33, 0.5], [523.25, 1.5]
+          ]
+        },
+        canon: {
+          tempo: 460,
+          notes: [
+            [739.99, 1.0], [659.25, 1.0], [587.33, 1.0], [554.37, 1.0],
+            [493.88, 1.0], [440.00, 1.0], [493.88, 1.0], [554.37, 1.0],
+            [587.33, 0.5], [739.99, 0.5], [880.00, 0.5], [659.25, 0.5],
+            [739.99, 0.5], [587.33, 0.5], [659.25, 0.5], [554.37, 0.5],
+            [493.88, 0.5], [587.33, 0.5], [659.25, 0.5], [440.00, 0.5],
+            [493.88, 0.5], [554.37, 0.5], [587.33, 1.5], [0, 0.5]
+          ]
+        },
+        lullaby: {
+          tempo: 500,
+          notes: [
+            [392.00, 0.5], [392.00, 0.5], [493.88, 1.0], [392.00, 0.5], [392.00, 0.5],
+            [493.88, 1.0], [392.00, 0.5], [493.88, 0.5], [659.25, 1.0], [587.33, 1.0],
+            [523.25, 0.5], [523.25, 0.5], [493.88, 1.0], [369.99, 0.5], [440.00, 0.5],
+            [493.88, 1.0], [369.99, 0.5], [440.00, 0.5], [493.88, 0.5], [587.33, 0.5],
+            [523.25, 0.5], [493.88, 0.5], [440.00, 1.0], [392.00, 1.5]
+          ]
+        }
+      };
 
-      function playChime(freq) {
-        if (!audioCtx || freq <= 0) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const over = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const overGain = audioCtx.createGain();
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        over.type = 'triangle';
-        over.frequency.setValueAtTime(freq * 2, now);
+      function playChime(freq, vol = 0.11) {
+        const ctx = ensureAudio();
+        if (!ctx || freq <= 0) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const overGain = ctx.createGain();
+
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+        over.type = 'triangle'; over.frequency.setValueAtTime(freq * 2, now);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
 
         overGain.gain.setValueAtTime(0.0001, now);
-        overGain.gain.exponentialRampToValueAtTime(0.025, now + 0.01);
+        overGain.gain.exponentialRampToValueAtTime(vol * 0.24, now + 0.01);
         overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
 
-        osc.connect(gain);
-        over.connect(overGain);
-        overGain.connect(gain);
-        gain.connect(audioCtx.destination);
+        osc.connect(gain); over.connect(overGain); overGain.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now); over.start(now);
+        osc.stop(now + 1.5); over.stop(now + 0.6);
+      }
 
-        osc.start(now);
-        over.start(now);
-        osc.stop(now + 1.5);
-        over.stop(now + 0.6);
+      function playOrganNote(freq, dur = 0.9, vol = 0.055) {
+        const ctx = ensureAudio();
+        if (!ctx || freq <= 0) return;
+        const now = ctx.currentTime;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(1100, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.08);
+        gain.gain.linearRampToValueAtTime(vol * 0.8, now + dur * 0.7);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.25);
+        filter.connect(gain); gain.connect(ctx.destination);
+        [0.5, 1.0].forEach(mult => {
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq * mult, now);
+          osc.connect(filter);
+          osc.start(now); osc.stop(now + dur + 0.3);
+        });
+      }
+
+      function playViolinNote(freq, dur = 0.55, vol = 0.045) {
+        const ctx = ensureAudio();
+        if (!ctx || freq <= 0) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const vib = ctx.createOscillator();
+        const vibGain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
+        vib.type = 'sine'; vib.frequency.setValueAtTime(5.5, now);
+        vibGain.gain.setValueAtTime(freq * 0.008, now);
+        vib.connect(vibGain); vibGain.connect(osc.frequency);
+
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(1650, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.09);
+        gain.gain.linearRampToValueAtTime(vol * 0.82, now + dur * 0.75);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.18);
+
+        osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); vib.start(now);
+        osc.stop(now + dur + 0.22); vib.stop(now + dur + 0.22);
+      }
+
+      function playPurr() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const gain = ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(56, now);
+        lfo.type = 'sine'; lfo.frequency.setValueAtTime(24, now);
+        lfoGain.gain.setValueAtTime(0.04, now);
+        gain.gain.setValueAtTime(0.05, now);
+        lfo.connect(lfoGain); lfoGain.connect(gain.gain);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); lfo.start(now);
+        osc.stop(now + 1.15); lfo.stop(now + 1.15);
       }
 
       function scheduleNextNote() {
         if (!isSoundOn || !isPlaying) return;
-        const [freq, beats] = melody[noteIdx % melody.length];
-        playChime(freq);
+        const song = songs[currentSong];
+        const [freq, beats] = song.notes[noteIdx % song.notes.length];
+        const durSec = (beats * song.tempo) / 1000;
+        if (freq > 0) {
+          if (activeInst.chime) playChime(freq);
+          if (activeInst.organ) playOrganNote(freq * 0.5, durSec * 1.15);
+          if (activeInst.violin) playViolinNote(freq, durSec * 0.95);
+        }
         noteIdx++;
-        musicTimer = setTimeout(scheduleNextNote, beats * 430);
+        musicTimer = setTimeout(scheduleNextNote, beats * song.tempo);
       }
 
       function toggleSound() {
@@ -2321,6 +2671,161 @@
         setMood(btn.dataset.mood);
       });
 
+      // Popover toggles
+      const popMusic = document.getElementById('popover-music');
+      const popFx = document.getElementById('popover-fx');
+      const btnMusicMenu = document.getElementById('btn-music-menu');
+      const btnFxMenu = document.getElementById('btn-fx-menu');
+
+      function closePopovers() {
+        popMusic.classList.remove('open');
+        popFx.classList.remove('open');
+        btnMusicMenu.classList.remove('active');
+        btnFxMenu.classList.remove('active');
+      }
+      btnMusicMenu.addEventListener('click', e => {
+        e.stopPropagation();
+        const willOpen = !popMusic.classList.contains('open');
+        closePopovers();
+        if (willOpen) { popMusic.classList.add('open'); btnMusicMenu.classList.add('active'); }
+      });
+      btnFxMenu.addEventListener('click', e => {
+        e.stopPropagation();
+        const willOpen = !popFx.classList.contains('open');
+        closePopovers();
+        if (willOpen) { popFx.classList.add('open'); btnFxMenu.classList.add('active'); }
+      });
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.dock-popover') && !e.target.closest('#btn-music-menu') && !e.target.closest('#btn-fx-menu')) {
+          closePopovers();
+        }
+      });
+
+      // Song selector
+      document.getElementById('song-group').addEventListener('click', e => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        currentSong = btn.dataset.song;
+        noteIdx = 0;
+        document.querySelectorAll('#song-group .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+        showToast('已切換曲目：' + btn.textContent);
+        if (isSoundOn && isPlaying) {
+          clearTimeout(musicTimer);
+          scheduleNextNote();
+        }
+      });
+
+      // Instrument ensemble multi-toggle
+      document.getElementById('inst-group').addEventListener('click', e => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        const k = btn.dataset.inst;
+        const nextVal = !activeInst[k];
+        // Ensure at least one instrument stays active
+        const enabledCount = Object.values(activeInst).filter(Boolean).length;
+        if (!nextVal && enabledCount <= 1) {
+          showToast('至少保留一種樂器聲音喔！');
+          return;
+        }
+        activeInst[k] = nextVal;
+        btn.classList.toggle('active', nextVal);
+        if (!isSoundOn) toggleSound();
+      });
+
+      // Ambient particles selector
+      document.getElementById('fx-group').addEventListener('click', e => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        document.querySelectorAll('#fx-group .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+        initAmbientParticles(btn.dataset.fx);
+        showToast('窗外氣氛：' + btn.textContent);
+      });
+
+      // Toast helper
+      let toastTimer = null;
+      const toastEl = document.getElementById('cat-toast');
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      // Clickable Cat Easter Eggs via Raycaster
+      const catTargets = [
+        { obj: dancingCat,  id: 'dancing' },
+        { obj: organistCat, id: 'organist' },
+        { obj: readingCat,  id: 'violinist' },
+        { obj: sleepingCat, id: 'sleeping' },
+        { obj: painterCat,  id: 'painter' }
+      ];
+      const catEffects = { danceBoost: 0, organPulse: 0, violinBoost: 0, sleepBoost: 0, paintHop: 0 };
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      function triggerCatEasterEgg(id) {
+        const wp = new THREE.Vector3();
+        if (id === 'dancing') {
+          dancingCat.getWorldPosition(wp);
+          catEffects.danceBoost = 1.6;
+          spawnBurst(wp, heartTex, 6, 0.7);
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playChime(f, 0.085), i * 85));
+          showToast('跳舞貓咪開心地轉了一圈 ♥');
+        } else if (id === 'organist') {
+          organistCat.getWorldPosition(wp);
+          catEffects.organPulse = 1.3;
+          spawnBurst(wp, starTex, 5, 0.75);
+          playOrganNote(261.63, 1.0, 0.06);
+          playOrganNote(329.63, 1.0, 0.05);
+          playOrganNote(392.00, 1.0, 0.05);
+          showToast('管風琴貓咪彈出了溫暖和弦 ♪');
+        } else if (id === 'violinist') {
+          readingCat.getWorldPosition(wp);
+          catEffects.violinBoost = 1.6;
+          spawnBurst(wp, starTex, 5, 0.65);
+          [659.25, 783.99, 987.77, 880.0].forEach((f, i) => setTimeout(() => playViolinNote(f, 0.34, 0.055), i * 190));
+          showToast('小提琴貓咪拉出了一段溫柔旋律 ♫');
+        } else if (id === 'sleeping') {
+          sleepingCat.getWorldPosition(wp);
+          catEffects.sleepBoost = 2.0;
+          spawnBurst(wp, zzzTex, 4, 0.5);
+          playPurr();
+          showToast('搖椅睡貓發出舒服的呼嚕聲 Zzz…');
+        } else if (id === 'painter') {
+          painterCat.getWorldPosition(wp);
+          catEffects.paintHop = 0.85;
+          easelThemeIdx = (easelThemeIdx + 1) % easelThemes.length;
+          renderEaselTheme(easelThemeIdx);
+          spawnBurst(wp, starTex, 4, 0.55);
+          playChime(880, 0.075);
+          setTimeout(() => playChime(1174.66, 0.07), 90);
+          showToast('畫家貓咪換上了「' + easelThemes[easelThemeIdx].name + '」畫布 🎨');
+        }
+      }
+
+      let downTime = 0, downX = 0, downY = 0;
+      container.addEventListener('pointerdown', e => {
+        downTime = performance.now();
+        downX = e.clientX;
+        downY = e.clientY;
+      });
+      container.addEventListener('pointerup', e => {
+        const dtMs = performance.now() - downTime;
+        const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (dtMs > 380 || dist > 8) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        for (const t of catTargets) {
+          const hits = raycaster.intersectObject(t.obj, true);
+          if (hits.length > 0) {
+            triggerCatEasterEgg(t.id);
+            break;
+          }
+        }
+      });
+
       // =========================================================================
       // 20. Pointer / Touch Orbit Controls (drag, wheel, pinch, double-click)
       // =========================================================================
@@ -2406,20 +2911,78 @@
         const dt = Math.min((now - lastFrame) / 1000, 0.05);
         lastFrame = now;
 
+        // Decay easter-egg timers smoothly even when paused
+        catEffects.danceBoost = Math.max(0, catEffects.danceBoost - dt);
+        catEffects.organPulse = Math.max(0, catEffects.organPulse - dt);
+        catEffects.violinBoost = Math.max(0, catEffects.violinBoost - dt);
+        catEffects.sleepBoost = Math.max(0, catEffects.sleepBoost - dt);
+        catEffects.paintHop = Math.max(0, catEffects.paintHop - dt);
+
+        if (isPlaying || catEffects.danceBoost > 0) {
+          turntable.rotation.y += dt * (0.65 + catEffects.danceBoost * 2.1);
+        }
+        dancingCat.position.y = 1.24 + Math.abs(Math.sin(clockTime * (catEffects.danceBoost > 0 ? 11 : 3.2))) * (catEffects.danceBoost > 0 ? 0.24 : 0.045);
+
+        // Organ pipe pulse effect when clicking Organist Cat
+        organPipes.forEach((p, idx) => {
+          const pulse = catEffects.organPulse > 0 ? Math.abs(Math.sin(performance.now() * 0.015 + idx * 0.7)) * 0.16 * catEffects.organPulse : 0;
+          p.scale.y = 1 + pulse;
+          p.position.y = p.userData.baseY + (pulse * p.userData.baseH * 0.5);
+        });
+
+        // Violinist sway boost
+        readingCat.rotation.z = Math.sin(clockTime * (catEffects.violinBoost > 0 ? 8.5 : 2.1)) * (catEffects.violinBoost > 0 ? 0.11 : 0.04);
+
+        // Painter hop
+        painterCat.position.y = DECK_Y + 0.86 + (catEffects.paintHop > 0 ? Math.abs(Math.sin(catEffects.paintHop * Math.PI * 2.5)) * 0.22 : 0);
+
+        // Update ambient seasonal particles
+        const ambT = performance.now() * 0.001;
+        ambientParticles.forEach(sp => {
+          const d = sp.userData;
+          if (currentFx === 'snow' || currentFx === 'sakura') {
+            sp.position.y -= dt * d.speed;
+            sp.position.x = d.baseX + Math.sin(ambT * 0.9 + d.phase) * d.sway;
+            sp.position.z = d.baseZ + Math.cos(ambT * 0.7 + d.phase) * 0.35;
+            if (currentFx === 'sakura') {
+              sp.material.rotation = ambT * 1.4 + d.phase;
+            }
+            if (sp.position.y < 1.2) sp.position.y = 9.2;
+          } else if (currentFx === 'firefly') {
+            sp.position.x = d.baseX + Math.sin(ambT * 0.65 + d.phase) * 0.9;
+            sp.position.y = d.baseY + Math.cos(ambT * 0.9 + d.phase) * 0.55;
+            sp.material.opacity = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(ambT * 2.6 + d.phase * 2));
+          }
+        });
+
+        // Update burst sprites (hearts / Zzz / sparkles)
+        for (let i = burstSprites.length - 1; i >= 0; i--) {
+          const sp = burstSprites[i];
+          const d = sp.userData;
+          d.life += dt;
+          if (d.life >= d.maxLife) {
+            scene.remove(sp);
+            sp.material.dispose();
+            burstSprites.splice(i, 1);
+          } else {
+            sp.position.x += d.vx * dt;
+            sp.position.y += d.vy * dt;
+            sp.position.z += d.vz * dt;
+            const prog = d.life / d.maxLife;
+            sp.material.opacity = 1 - prog;
+            const sc = 0.36 + prog * 0.22;
+            sp.scale.set(sc, sc, sc);
+          }
+        }
+
         if (isPlaying) {
           clockTime += dt;
-          // Gentle music-box central turntable spin
-          turntable.rotation.y += dt * 0.65;
           // Gramophone vinyl spin
           recordGroup.rotation.y -= dt * 1.4;
           // Clock pendulum swing
           pendulumPivot.rotation.z = Math.sin(clockTime * 3.1) * 0.16;
-          // Subtle cozy rocking chair sway
-          rockerPivot.rotation.x = Math.sin(clockTime * 1.6) * 0.045;
-          // Dancing cat subtle happy bob
-          dancingCat.position.y = 1.24 + Math.abs(Math.sin(clockTime * 3.2)) * 0.045;
-          // Violinist cat gentle musical sway
-          readingCat.rotation.z = Math.sin(clockTime * 2.1) * 0.04;
+          // Subtle cozy rocking chair sway (faster when purring!)
+          rockerPivot.rotation.x = Math.sin(clockTime * (catEffects.sleepBoost > 0 ? 4.2 : 1.6)) * (catEffects.sleepBoost > 0 ? 0.11 : 0.045);
           // Painter cat gentle head bob while painting
           painterCat.rotation.z = Math.sin(clockTime * 1.4 + 1.0) * 0.025;
           // Floating musical note particles rising gracefully
